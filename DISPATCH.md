@@ -45,14 +45,16 @@ Table and field IDs are the same in every builder base (each is a copy of the Ma
 
 | Kind | Task file | Status |
 |---|---|---|
-| schedule | tasks/schedule_builder.md | ready |
-| takeoff | tasks/takeoff_runs.md | ready, needs the takeoff method (see the file) |
-| estimate | tasks/estimate_builds.md | not converted yet |
-| scope | tasks/scope_requests.md | not converted yet |
+| schedule | tasks/schedule_builder.md | converted |
+| takeoff | tasks/takeoff_runs.md | converted |
+| estimate | tasks/estimate_builds.md | converted |
+| scope, queue | tasks/scope_requests.md | converted |
+| bid | tasks/bid_check.md | converted |
 | scopepdf | tasks/scope_pdfs.md | not converted yet |
 | specsheet, specbook | tasks/spec_sheets.md | not converted yet |
-| bidcheck | tasks/bid_check.md | not converted yet |
-| salespkg | tasks/sales_package.md | not converted yet |
+| sales | tasks/sales_package.md | not converted yet |
+
+"Converted" means rewritten for any builder; none has been run yet.
 
 Follow the task file for the kind. If the kind is "not converted yet" or its file is missing, end with one line (`<kind> is not set up for Cornerstake yet`) and change nothing.
 

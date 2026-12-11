@@ -9,13 +9,13 @@ Converted from bmaxwellco/lux-dispatch (Lux Builders' own tasks) starting Dec 11
 | Kind | File | State |
 |---|---|---|
 | schedule | tasks/schedule_builder.md + scripts/build_schedule.py | converted, not yet run |
-| takeoff | tasks/takeoff_runs.md + scripts/dbx.py + scripts/takeoff/rooms_lib.py | converted, not yet run; method in methods/material-takeoff.md and methods/prelim-budget-takeoff.md |
-| estimate | tasks/estimate_builds.md | not converted |
-| scope | tasks/scope_requests.md | not converted |
-| scopepdf | tasks/scope_pdfs.md | not converted |
-| specsheet, specbook | tasks/spec_sheets.md | not converted |
-| bidcheck | tasks/bid_check.md | not converted |
-| salespkg | tasks/sales_package.md | not converted |
+| takeoff | tasks/takeoff_runs.md + methods/material-takeoff.md, methods/prelim-budget-takeoff.md | converted, not yet run |
+| estimate | tasks/estimate_builds.md + scripts/estimate_engine.py | converted, not yet run |
+| scope, queue | tasks/scope_requests.md + methods/scopes.md, methods/bid-check.md | converted, not yet run |
+| bid | tasks/bid_check.md + methods/bid-check.md | converted, not yet run |
+| scopepdf | tasks/scope_pdfs.md | not converted: rendering scripts live in a Lux job folder and use Lux's look |
+| specsheet, specbook | tasks/spec_sheets.md | not converted: uses Lux's look; e-sign step |
+| sales | tasks/sales_package.md | not converted: Lux-branded proposal, rendering webhook, email step |
 
 Known gaps:
 - `scripts/dbx.py` has no default folder: every call needs `--ns <namespace id>` (whoami and shared excepted).
