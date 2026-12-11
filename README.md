@@ -18,8 +18,8 @@ Converted from bmaxwellco/lux-dispatch (Lux Builders' own tasks) starting Dec 11
 | salespkg | tasks/sales_package.md | not converted |
 
 Known gaps:
-- `scripts/dbx.py` still defaults to Lux's Dropbox namespace when `--ns` is left off. The task files require `--ns` on every call; the default should be removed.
-- `scripts/takeoff/rooms_lib.py` has a Lux upload path constant near the top that the cloud run does not use.
+- `scripts/dbx.py` has no default folder: every call needs `--ns <namespace id>` (whoami and shared excepted).
+- `scripts/takeoff/rooms_lib.py` carries the Template job's record id from Lux's base and a Lux upload path the cloud run does not use. Confirm the Template record id in a builder base before the first takeoff.
 - The takeoff method lives in the lux-material-takeoff skill, which carries Lux's calibrated architects and standards. The task file tells the run to use the builder's Builder Standards instead, but the skill has not been rewritten for other builders.
 
 Needs in the task's environment: DROPBOX_APP_KEY, DROPBOX_APP_SECRET, DROPBOX_REFRESH_TOKEN; api.dropboxapi.com, content.dropboxapi.com and *.airtableusercontent.com allowed; the Airtable and Dropbox connectors.

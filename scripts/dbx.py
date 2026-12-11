@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""Small Dropbox API helper for LUX cloud tasks (no Ben's-PC bridge needed).
+"""Small Dropbox API helper for Cornerstake cloud tasks (no computer bridge needed).
 
 Auth: env DROPBOX_APP_KEY, DROPBOX_APP_SECRET, DROPBOX_REFRESH_TOKEN (task secrets).
 A short-lived access token is fetched from the refresh token and cached in /tmp.
 
 Namespaces (Dropbox-API-Path-Root header). Paths are relative to the namespace root:
-  --ns projects  -> Lux - Projects       15413581091  (default)
-  --ns owners    -> Lux - Owners Only    13713675825
-  --ns <digits>  -> any other namespace id
+  --ns <digits>  -> the builder's namespace id (required; from Settings > Dropbox Projects Folder)
   --ns home      -> no Path-Root header (the account's own root)
 
 Commands (JSON on stdout where useful):
@@ -38,12 +36,12 @@ import requests
 
 API = os.environ.get("DBX_API_BASE", "https://api.dropboxapi.com")
 CONTENT = os.environ.get("DBX_CONTENT_BASE", "https://content.dropboxapi.com")
-NAMESPACES = {"projects": "15413581091", "owners": "13713675825"}
+NAMESPACES = {}
 TOKEN_CACHE = "/tmp/.dbx_token.json"
 CHUNK = 64 * 1024 * 1024
 SESSION_THRESHOLD = 140 * 1024 * 1024
 
-_ns = NAMESPACES["projects"]
+_ns = None
 
 
 def die(msg, code=1):
@@ -276,8 +274,12 @@ def main(argv):
     if "--ns" in args:
         i = args.index("--ns")
         v = args[i + 1]
-        _ns = None if v == "home" else NAMESPACES.get(v, v)
+        if v != "home" and not v.isdigit():
+            die("--ns must be a namespace id (digits) or home")
+        _ns = None if v == "home" else v
         del args[i:i + 2]
+    elif args and args[0] not in ("whoami", "shared"):
+        die("--ns <namespace id> is required: there is no default folder. Read it from the builder's Settings > Dropbox Projects Folder.")
     if not args:
         print(__doc__)
         return

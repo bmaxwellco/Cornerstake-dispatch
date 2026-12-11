@@ -1,7 +1,7 @@
-"""Finish Schedule / Renderings from takeoff rooms (LUX, 11/24/26).
+"""Finish Schedule / Renderings from takeoff rooms (11/24/26).
 Builds each job's room list from its takeoff room_schedule.json, then plans the Finish Schedule
 and Renderings rows from the Template's room-type library.
-Repository copy of claude/takeoff-kit/rooms_lib.py (Lux - Operations project) for cloud runs."""
+Copied from Lux Builders' takeoff kit for Cornerstake cloud runs. TEMPLATE below is the Template job's record id in Lux's base: confirm it in the builder's base before relying on it."""
 import json, re, collections, glob, os
 
 TEMPLATE = 'recT8S4xbrc8dkWtw'
