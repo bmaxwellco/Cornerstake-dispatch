@@ -9,7 +9,7 @@ Converted from bmaxwellco/lux-dispatch (Lux Builders' own tasks) starting Dec 11
 | Kind | File | State |
 |---|---|---|
 | schedule | tasks/schedule_builder.md + scripts/build_schedule.py | converted, not yet run |
-| takeoff | tasks/takeoff_runs.md + scripts/dbx.py + scripts/takeoff/rooms_lib.py | converted, not yet run; uses the lux-material-takeoff skill as the method |
+| takeoff | tasks/takeoff_runs.md + scripts/dbx.py + scripts/takeoff/rooms_lib.py | converted, not yet run; method in methods/material-takeoff.md and methods/prelim-budget-takeoff.md |
 | estimate | tasks/estimate_builds.md | not converted |
 | scope | tasks/scope_requests.md | not converted |
 | scopepdf | tasks/scope_pdfs.md | not converted |
@@ -20,7 +20,7 @@ Converted from bmaxwellco/lux-dispatch (Lux Builders' own tasks) starting Dec 11
 Known gaps:
 - `scripts/dbx.py` has no default folder: every call needs `--ns <namespace id>` (whoami and shared excepted).
 - `scripts/takeoff/rooms_lib.py` carries the Template job's record id from Lux's base and a Lux upload path the cloud run does not use. Confirm the Template record id in a builder base before the first takeoff.
-- The takeoff method lives in the lux-material-takeoff skill, which carries Lux's calibrated architects and standards. The task file tells the run to use the builder's Builder Standards instead, but the skill has not been rewritten for other builders.
+- Methods are copies of Lux Builders' skills made builder-neutral (methods/). Lux's house rules are kept as Cornerstake default standards (methods/default-standards.md) that each builder's Builder Standards table overrides. The kit scripts inside the methods were not changed apart from names, and have not been run from this copy.
 
 Needs in the task's environment: DROPBOX_APP_KEY, DROPBOX_APP_SECRET, DROPBOX_REFRESH_TOKEN; api.dropboxapi.com, content.dropboxapi.com and *.airtableusercontent.com allowed; the Airtable and Dropbox connectors.
 
