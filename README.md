@@ -23,3 +23,11 @@ Known gaps:
 - The takeoff method lives in the lux-material-takeoff skill, which carries Lux's calibrated architects and standards. The task file tells the run to use the builder's Builder Standards instead, but the skill has not been rewritten for other builders.
 
 Needs in the task's environment: DROPBOX_APP_KEY, DROPBOX_APP_SECRET, DROPBOX_REFRESH_TOKEN; api.dropboxapi.com, content.dropboxapi.com and *.airtableusercontent.com allowed; the Airtable and Dropbox connectors.
+
+## Dropbox layout
+
+Builder files live in the shared folder **Cornerstake Projects File**, Dropbox namespace `14266190913` (mounted in Ben Maxwell's Lux-builders account at `/Ben Maxwell/Cornerstake Projects File`). One folder per builder, one folder per job inside it:
+
+    Cornerstake Projects File/<Builder>/<job folder>/...
+
+Each builder base's Settings > Dropbox Projects Folder is `ns:14266190913/<Builder>`, e.g. `ns:14266190913/Redcorp`. Runs call `scripts/dbx.py --ns 14266190913 ...`, which roots every path inside that shared folder, so a run cannot reach anything outside it. The task uses the same Dropbox key as the Lux tasks for now.
