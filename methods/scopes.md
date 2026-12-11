@@ -9,7 +9,7 @@ Cornerstake HQ method, used for every builder. Copied 12/11/26 from Lux Builders
 - Documents carry the builder's name and look, never another company's. Until a builder's look is set up, use plain black-and-white with the builder's name in the header.
 
 
-Use after a job's plan takeoff is done (methods/material-takeoff.md) or when the Finish Schedule, a scope or a quantity changes, and when the builder marks up the Scope Book (comments in red are PDF annotations: read them with pypdf /Annots plus pdfplumber, not the page text). Piloted on 2121 Elderberry (10/24-10/28/26). Apply lux-branding to every PDF and lux-team-roles for owners.
+Use after a job's plan takeoff is done (methods/material-takeoff.md) or when the Finish Schedule, a scope or a quantity changes, and when the builder marks up the Scope Book (comments in red are PDF annotations: read them with pypdf /Annots plus pdfplumber, not the page text). Piloted on 2121 Elderberry (10/24-10/28/26). Use the builder's look on every PDF (see the block above); who approves what comes from BASE > Settings.
 
 ## Hard rules
 - Scope Type (Scope Library field, looked up on Budgets) decides what each line gets (default, 11/4/26):
