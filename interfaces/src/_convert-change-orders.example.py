@@ -50,8 +50,8 @@ def common(s, size):
     s=s.replace(a,"""const BODY_FONT = "'Inter Tight', Inter, 'Segoe UI', system-ui, sans-serif";""")
     a="family=Jost:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap"; assert a in s
     s=s.replace(a,"family=Inter+Tight:wght@400;500;600;700&display=swap")
-    i=s.index("function LuxMark("); j=s.index("\nfunction ",i+10)+1
-    s=s[:i]+MARK%size+s[j:]
+    i=s.index("function LuxMark("); j=s.index("\n}\n",i)+3  # end of the mark function only; keep whatever follows it
+    s=s[:i]+(MARK%size).rstrip('\n')+'\n'+s[j:]
     assert s.count("const base = useBase();\n")==1; s=s.replace("const base = useBase();\n",READ)
     s=s.replace("background: ORANGE, borderColor: ORANGE","background: ORANGE, borderColor: ORANGE, color: INK")
     s=s.replace("fontFamily: HEAD_FONT, fontWeight: 400","fontFamily: HEAD_FONT, fontWeight: 600")

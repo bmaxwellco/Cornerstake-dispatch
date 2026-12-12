@@ -29,8 +29,10 @@ Each coded page gets a new code object in the master, in the Cornerstake look, o
 | Client Work | Sales Estimate Builder | pagJ5y5b8sSIBjzrM | pag7AS0rkf2I9A9ko ("Sales Estimate Builder (Cornerstake)") | blkLbCgpBLJp4mivL | built 12/12/26 from Lux source, draft (not published); added a Cornerstake footer that is hidden when printing; source in interfaces/src/sales-estimate-builder.tsx |
 | Client Work | Change Order Authorization | pagduNL3a3Exr2SPg | pagpD0QAt78bNuZT4 ("Change Order Authorization (Cornerstake)") | blkCS6G2BVa9Ssu0w | built 12/12/26 from Lux source, draft; contractor signature line uses Settings > Legal Entity Name (else Builder Name); "Licensed General Contractor" removed from the footer; New Change Order link built from base.id; Send for signature still depends on the unconverted Zapier e-sign automation |
 | Client Work | Change Orders - Home Owners | pagyqRuDG0I5cLkDV | pag0U0anJqMXN7leg ("Change Orders - Home Owners (Cornerstake)") | blk5K4Jjh8wOFwQ1A | built 12/12/26 from Lux source, draft; "Lux initiated" / "Lux cost" labels read "Builder"; the field itself is still named with Lux in the table |
+| Design and Materials | Bid Room - Materials | pagk73cYBjwgY4UPS | pagU1f6uSTCe0r8EL ("Bid Room - Materials (Cornerstake)") | blki3aQlDZzSdPLrs | built 12/12/26 from Lux source, draft; Lux's hardcoded vendor (Jamie Voigt) replaced by Settings > Materials Budget Owner, matched by vendor name, blank = every budget line; eyebrow still reads "Bidding & Vendor Management" as in Lux's source; source in interfaces/src/bid-room-materials.tsx |
+| Design and Materials | Finish Selections | pagyVtrWX2gok6VTF | pagGrPVpdY9CHWknM ("Finish Selections (Cornerstake)") | blkN7sEdyifRjgUd0 | built 12/12/26 from Lux source, draft; same Materials Budget Owner setting for the approved-bids card; footer "Licensed General Contractor · Confidential client document" replaced by "Prepared for <builder> · Internal document"; source in interfaces/src/finish-selections.tsx |
 
-25 more coded pages to do (33 in all, checked 12/12/26). Bidding & Vendor Management is finished: its fourth page, New Bid Room, is a plain Airtable form. Estimating and Mobile Dashboard have no coded pages (list pages and forms only), so nothing to rebuild there; the Estimating list page is still named "Lux Standards". Client Work is finished (five coded pages; Sales Renderings is a plain list page). Order: Design and Materials, Renderings and Specs, Schedule Management, Accounting & Draws, Operations, Portals.
+23 more coded pages to do (33 in all, checked 12/12/26). Bidding & Vendor Management is finished: its fourth page, New Bid Room, is a plain Airtable form. Estimating and Mobile Dashboard have no coded pages (list pages and forms only), so nothing to rebuild there; the Estimating list page is still named "Lux Standards". Client Work is finished (five coded pages; Sales Renderings is a plain list page). Design and Materials is finished (two coded pages). Order: Renderings and Specs, Schedule Management, Accounting & Draws, Operations, Portals.
 
 ## Learned on page 2 (12/12/26)
 
@@ -48,3 +50,9 @@ Each coded page gets a new code object in the master, in the Cornerstake look, o
 
 - **Dependencies:** read `package.json` from the same zip before building; a page that imports a library (Homeowner Weekly Update uses recharts) needs it passed in `dependencies`.
 - `interfaces/src/_convert-sales-package.example.py` is the conversion script used for Sales Package; copy it as the starting point for the next page (same palette, fonts, mark and Settings block).
+
+## Learned on the Design and Materials pages (12/12/26)
+
+- New Settings field **Materials Budget Owner** (`fldUA9Vuwy8WIxvg2`, text): the vendor whose budget lines the two pages total. Lux hardcoded a vendor record ID; record IDs differ per builder, so the pages match on the vendor's name (case-insensitive). Blank totals every line.
+- The mark replacement in the conversion script must stop at the mark function's own closing brace. Cutting to the next `function` dropped `type Attachment` and `const FONT_CSS`, which sat between them. Fixed in `_convert-change-orders.example.py`; the earlier pages had nothing in that gap.
+- Look for hardcoded `rec…` IDs in every Lux source, not only `fld…` and `pag…`.
