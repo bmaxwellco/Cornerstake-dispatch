@@ -33,7 +33,7 @@ In BASE, table **Settings** `tbl0dq2LqgK5LPSG7`, the row whose Setting Set is `L
 | Time Zone | fldQCbxI8BmWJB4LH | all dates in this run |
 | Dropbox Projects Folder | fldOYFiYzF2raJoMv | where the builder's job folders live |
 | Default Market | fldTBdqpk0l5Qbtdb | estimates |
-| Test Mode | fld7xdu7PGfKCnZgl | see below |
+| Brand Logo, Brand Accent Color | flddlfui9NH3MqJbJ, fldWaJfwMt7pHxfuL | documents that carry a look; blank = Cornerstake HQ look |
 
 - **Dates:** use the builder's time zone for "today" (`TZ=<zone> date +%F`). If Time Zone is not an IANA name such as `America/Chicago`, use `America/Denver` and say so in the summary. The cloud clock is UTC.
 - **Dropbox:** Dropbox Projects Folder is `ns:<namespace id>/<optional path>`. With `scripts/dbx.py`, pass `--ns <namespace id>` and prefix every path with the optional path. Job folders sit directly inside it. If the setting is blank and the task needs files, stop that task, write the reason where the task file says failures go, and report it.
@@ -52,7 +52,7 @@ Table and field IDs are the same in every builder base (each is a copy of the Ma
 | bid | tasks/bid_check.md | converted |
 | scopepdf | tasks/scope_pdfs.md | not converted yet |
 | specsheet, specbook | tasks/spec_sheets.md | not converted yet |
-| sales | tasks/sales_package.md | not converted yet |
+| sales | tasks/sales_package.md | converted |
 
 "Converted" means rewritten for any builder; none has been run yet.
 

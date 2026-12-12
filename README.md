@@ -15,7 +15,7 @@ Converted from bmaxwellco/lux-dispatch (Lux Builders' own tasks) starting Dec 11
 | bid | tasks/bid_check.md + methods/bid-check.md | converted, not yet run |
 | scopepdf | tasks/scope_pdfs.md | not converted: rendering scripts live in a Lux job folder and use Lux's look |
 | specsheet, specbook | tasks/spec_sheets.md | not converted: uses Lux's look; e-sign step |
-| sales | tasks/sales_package.md | not converted: Lux-branded proposal, rendering webhook, email step |
+| sales | tasks/sales_package.md + scripts/sales_package/build.py | converted; builder renders a test proposal in the Cornerstake look (12/11/26); not yet run on a real job. Cannot start AI renders. |
 
 Known gaps:
 - `scripts/dbx.py` has no default folder: every call needs `--ns <namespace id>` (whoami and shared excepted).
