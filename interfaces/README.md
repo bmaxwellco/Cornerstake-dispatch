@@ -22,5 +22,13 @@ Each coded page gets a new code object in the master, in the Cornerstake look, o
 | Interface | Page | Old page (Lux-linked) | New page | New block | State |
 |---|---|---|---|---|---|
 | Bidding & Vendor Management | Bid Pipeline | pagWSnzLmOwYvdiEG | pagNZLUe9ticNzaDz ("Bid Pipeline (Cornerstake)") | blkxwDKEo1ng3DItK | built 12/11/26, draft (not published); renders with no bids in the master |
+| Bidding & Vendor Management | House Plans & Specs | pagcq1kjeCZdteqU8 | pagDgzW8L0THZMYXH ("House Plans & Specs (Cornerstake)") | blkbrsDpsIKUb8KM6 | built 12/12/26, draft (not published); renders with no jobs in the master; source saved in interfaces/src/house-plans-and-specs.tsx |
 
-32 more coded pages to do. Order: the rest of Bidding & Vendor Management, Estimating, Client Work, then Design and Materials, Renderings and Specs, Schedule Management, Accounting & Draws, Operations, Portals.
+31 more coded pages to do. Order: the rest of Bidding & Vendor Management, Estimating, Client Work, then Design and Materials, Renderings and Specs, Schedule Management, Accounting & Draws, Operations, Portals.
+
+## Learned on page 2 (12/12/26)
+
+- **Reading the source:** get_page_text cuts off at 50,000 characters. Read the first part, then set the `<pre>` to `window.name.slice(47000)` and read the tail. A result over about 50 KB is saved to a file in the workspace, which lets a script make the edits.
+- **Links to other pages:** pages no longer carry page IDs in code. They read Settings > Interface Page IDs (`fldTcmzmfibsXKyXA`), a JSON map of page title to page ID, and build links with `base.id`. A link with no entry is hidden. Add each new page to that map in the master's Live row, and repoint a title when its old Lux-linked page is replaced.
+- **Field IDs can differ three ways.** The demo base has its own IDs for fields added after it was copied (Owners Base > Lux Schema Map, Notes column, "Lux=demo" pairs). The master is also behind Lux: Finish Schedule `fldV3wk411vCPyVOc` (needs a decision) exists in Lux and the demo base but not in the master, so it was left out of the page config and the page shows no "need a decision" count. Check every field ID in a page's config against the master before `create_page`; the error names the first missing one.
+- **Cost:** a 55 KB page takes roughly one full chat pass (read once, write once). Budget one or two pages per pass.
