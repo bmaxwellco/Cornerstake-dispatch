@@ -172,7 +172,7 @@ python3 scripts/sales_package/build.py /tmp/sales/<job>/data.json "/tmp/sales/<j
    - client notes and names written by Claude this run (count), allowances ticked (count)
    - the Dropbox path
    - when feedback was applied: "Feedback applied: ..." (one line per note, what changed) and "Couldn't do: ..." with the reason
-5. **No email.** This task never sends email. The status change in step 4 is how the builder's team learns the package is ready.
+5. **No email from this task.** Setting the status to Ready with the PDF attached starts the Airtable automation "Sales Package – ready → email", which sends the PDF to Settings > Sales Package Email (fldnCo7S3ovZYvIPT). If that setting is empty, say in the notes that no one was emailed.
 
 **If a job fails anywhere:** set Sales Package Status = Failed with the reason in Sales Package Notes, send nothing, and go on to the next job.
 

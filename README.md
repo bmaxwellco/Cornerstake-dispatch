@@ -31,3 +31,9 @@ Builder files live in the shared folder **Cornerstake Projects File**, Dropbox n
     Cornerstake Projects File/<Builder>/<job folder>/...
 
 Each builder base's Settings > Dropbox Projects Folder is `ns:14266190913/<Builder>`, e.g. `ns:14266190913/Redcorp`. Runs call `scripts/dbx.py --ns 14266190913 ...`, which roots every path inside that shared folder, so a run cannot reach anything outside it. The task uses the same Dropbox key as the Lux tasks for now.
+
+## Airtable side (Cornerstake Master Template, copied into each builder base)
+
+- The "→ Claude" automations send `<kind>|<base id>|<record id>|<name>` to this one task, using two Airtable secrets: `cornerstake_fire_url` and `cornerstake_fire_token`. Rewired 12/11/26: schedule, takeoff, estimate (3), scope, queue, bid, sales, scopepdf, specsheet, specbook. Not rewired yet: the two Finish Sweep automations (they only start scopepdf and specsheet).
+- "Sales Package – ready → email" sends the finished proposal to Settings > Sales Package Email.
+- The Claude task is "Cornerstake dispatch (on change)". It should have only the Airtable and Dropbox connectors.
