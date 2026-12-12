@@ -25,8 +25,9 @@ Each coded page gets a new code object in the master, in the Cornerstake look, o
 | Bidding & Vendor Management | House Plans & Specs | pagcq1kjeCZdteqU8 | pagDgzW8L0THZMYXH ("House Plans & Specs (Cornerstake)") | blkbrsDpsIKUb8KM6 | built 12/12/26, draft (not published); renders with no jobs in the master; source saved in interfaces/src/house-plans-and-specs.tsx |
 | Bidding & Vendor Management | Scope & Bid Review | pagsZMcOQBnaHdTUI | pagRFwMopIxWVyQtA ("Scope & Bid Review (Cornerstake)") | blkELehuwNicbnf8B | built 12/12/26 from Lux's own source, draft (not published); source saved in interfaces/src/scope-and-bid-review.tsx |
 | Client Work | Homeowner Weekly Update | pagAoBxtwF3qO99gG | pagLS0Pbwxvxo9o8s ("Homeowner Weekly Update (Cornerstake)") | blk6WSZNhyLUxrbGR | built 12/12/26 from Lux source, draft (not published); needs `recharts` 2.15.3 as a dependency; footer shows the builder name (Cornerstake HQ when Settings has none); source in interfaces/src/homeowner-weekly-update.tsx |
+| Client Work | Sales Package | pagG9kWbdrDvR53lK | pagtpULqJx5NjwXsX ("Sales Package (Cornerstake)") | blkXphJBAoxalCSGx | built 12/12/26 from Lux source, draft (not published); "emailed to Austin, Isabella and Ben" now reads Settings > Sales Package Email; Drop screenshots link built from base.id + Interface Page IDs; source in interfaces/src/sales-package.tsx |
 
-29 more coded pages to do (33 in all, checked 12/12/26). Bidding & Vendor Management is finished: its fourth page, New Bid Room, is a plain Airtable form. Estimating and Mobile Dashboard have no coded pages (list pages and forms only), so nothing to rebuild there; the Estimating list page is still named "Lux Standards". Order: the rest of Client Work, then Design and Materials, Renderings and Specs, Schedule Management, Accounting & Draws, Operations, Portals.
+28 more coded pages to do (33 in all, checked 12/12/26). Bidding & Vendor Management is finished: its fourth page, New Bid Room, is a plain Airtable form. Estimating and Mobile Dashboard have no coded pages (list pages and forms only), so nothing to rebuild there; the Estimating list page is still named "Lux Standards". Order: the rest of Client Work, then Design and Materials, Renderings and Specs, Schedule Management, Accounting & Draws, Operations, Portals.
 
 ## Learned on page 2 (12/12/26)
 
@@ -43,3 +44,4 @@ Each coded page gets a new code object in the master, in the Cornerstake look, o
 - Two Lux-timed lines remain in the page text: "Claude picks it up at 5:52 AM on weekdays" and "Rebid email at 7:00 AM". They describe Lux's schedule; update when the Cornerstake task times are set.
 
 - **Dependencies:** read `package.json` from the same zip before building; a page that imports a library (Homeowner Weekly Update uses recharts) needs it passed in `dependencies`.
+- `interfaces/src/_convert-sales-package.example.py` is the conversion script used for Sales Package; copy it as the starting point for the next page (same palette, fonts, mark and Settings block).
