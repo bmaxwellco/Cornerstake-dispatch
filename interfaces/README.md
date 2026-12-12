@@ -23,8 +23,9 @@ Each coded page gets a new code object in the master, in the Cornerstake look, o
 |---|---|---|---|---|---|
 | Bidding & Vendor Management | Bid Pipeline | pagWSnzLmOwYvdiEG | pagNZLUe9ticNzaDz ("Bid Pipeline (Cornerstake)") | blkxwDKEo1ng3DItK | built 12/11/26, draft (not published); renders with no bids in the master |
 | Bidding & Vendor Management | House Plans & Specs | pagcq1kjeCZdteqU8 | pagDgzW8L0THZMYXH ("House Plans & Specs (Cornerstake)") | blkbrsDpsIKUb8KM6 | built 12/12/26, draft (not published); renders with no jobs in the master; source saved in interfaces/src/house-plans-and-specs.tsx |
+| Bidding & Vendor Management | Scope & Bid Review | pagsZMcOQBnaHdTUI | pagRFwMopIxWVyQtA ("Scope & Bid Review (Cornerstake)") | blkELehuwNicbnf8B | built 12/12/26 from Lux's own source, draft (not published); source saved in interfaces/src/scope-and-bid-review.tsx; the five Vendor Request fields on Bid Room are missing in the master, so "Email vendor" opens the email but does not log the request |
 
-31 more coded pages to do. Order: the rest of Bidding & Vendor Management, Estimating, Client Work, then Design and Materials, Renderings and Specs, Schedule Management, Accounting & Draws, Operations, Portals.
+30 more coded pages to do. Order: the rest of Bidding & Vendor Management, Estimating, Client Work, then Design and Materials, Renderings and Specs, Schedule Management, Accounting & Draws, Operations, Portals.
 
 ## Learned on page 2 (12/12/26)
 
@@ -32,3 +33,10 @@ Each coded page gets a new code object in the master, in the Cornerstake look, o
 - **Links to other pages:** pages no longer carry page IDs in code. They read Settings > Interface Page IDs (`fldTcmzmfibsXKyXA`), a JSON map of page title to page ID, and build links with `base.id`. A link with no entry is hidden. Add each new page to that map in the master's Live row, and repoint a title when its old Lux-linked page is replaced.
 - **Field IDs can differ three ways.** The demo base has its own IDs for fields added after it was copied (Owners Base > Lux Schema Map, Notes column, "Lux=demo" pairs). The master is also behind Lux: Finish Schedule `fldV3wk411vCPyVOc` (needs a decision) exists in Lux and the demo base but not in the master, so it was left out of the page config and the page shows no "need a decision" count. Check every field ID in a page's config against the master before `create_page`; the error names the first missing one.
 - **Cost:** a 55 KB page takes roughly one full chat pass (read once, write once). Budget one or two pages per pass.
+
+## Changed on page 3 (12/12/26)
+
+- **Source is now Lux, not the demo base.** Ben: the demo base is old and will be replaced after these rebuilds, so ignore it. Read the page's source from the Lux element (`describe_custom_element` on the Lux base, read-only) and convert the Lux look to the Cornerstake look by script: fonts to Inter Tight, `#F58F2D` to `var(--orange)` (set from Settings accent on the root), ink `#14171A`, Lux logo to builder logo or Cornerstake mark, "Lux" fallbacks to the Settings builder name, "Ask Ben" to "Ask your Cornerstake contact", footer to CORNERSTAKE HQ. Field and table IDs match the master as they are; no ID mapping needed.
+- **Reading the source without a second site:** other sites could not be opened from the storage tab. Stay on the storage page: replace the XML root with an XHTML `html/body/pre`, set the `<pre>` to a chunk cut on a newline (about 40,000 characters) plus filler so the output passes 50 KB and is saved to a file, then join the parts in the workspace.
+- **Master is behind Lux again:** Bid Room in the master has no Vendor Request Type / Sent On / Due / Status / Log fields (Lux `fldvwmrIrU2Ol9zBN`, `fldWtjEaJGV5CrjDH`, `fldbZqojj391xyape`, `fld2A8lw9JS2ICvGf`, `fldU5mpzD3bgto095`). The page looks them up by name, so adding fields with those names to the master (and listing them in the page's Bid Room fields) turns logging on.
+- Two Lux-timed lines remain in the page text: "Claude picks it up at 5:52 AM on weekdays" and "Rebid email at 7:00 AM". They describe Lux's schedule; update when the Cornerstake task times are set.
