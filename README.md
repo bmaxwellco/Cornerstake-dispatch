@@ -34,6 +34,6 @@ Each builder base's Settings > Dropbox Projects Folder is `ns:14266190913/<Build
 
 ## Airtable side (Cornerstake Master Template, copied into each builder base)
 
-- The "→ Claude" automations send `<kind>|<base id>|<record id>|<name>` to this one task, using two Airtable secrets: `cornerstake_fire_url` and `cornerstake_fire_token`. Rewired 12/11/26: schedule, takeoff, estimate (3), scope, queue, bid, sales, scopepdf, specsheet, specbook. Not rewired yet: the two Finish Sweep automations (they only start scopepdf and specsheet).
+- The "→ Claude" automations send `<kind>|<base id>|<record id>|<name>` to this one task, using two Airtable secrets: `cornerstake_fire_url` and `cornerstake_fire_token`. Rewired 12/11/26: schedule, takeoff, estimate (3), scope, queue, bid, sales, scopepdf, specsheet, specbook. The two Finish Sweep automations were rewired 12/12/26 (they only start scopepdf and specsheet, which are not converted yet, so keep them off). AI renderings through Zapier are off for Cornerstake (and were turned off in Lux 12/12/26). E-sign will use one Dropbox Sign account under info@cornerstakehq.com and Ben's existing Zapier account; not set up yet.
 - "Sales Package – ready → email" sends the finished proposal to Settings > Sales Package Email.
 - The Claude task is "Cornerstake dispatch (on change)". It should have only the Airtable and Dropbox connectors.
