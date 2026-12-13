@@ -37,3 +37,16 @@ Each builder base's Settings > Dropbox Projects Folder is `ns:14266190913/<Build
 - The "→ Claude" automations send `<kind>|<base id>|<record id>|<name>` to this one task, using two Airtable secrets: `cornerstake_fire_url` and `cornerstake_fire_token`. Rewired 12/11/26: schedule, takeoff, estimate (3), scope, queue, bid, sales, scopepdf, specsheet, specbook. The two Finish Sweep automations were rewired 12/12/26 (they only start scopepdf and specsheet, which are not converted yet, so keep them off). AI renderings through Zapier are off for Cornerstake (and were turned off in Lux 12/12/26). E-sign (decided 12/12/26): every builder uses Ben's existing Dropbox Sign account (Alaro) and the existing Zap "LUX - Dropbox Sign requests (send + remind)". The contract and change order send automations were rewired 12/12/26 to read Settings: E-sign Webhook URL, E-sign Template ID (subcontract; roles Subcontractor, Builder), E-sign CO Template ID (roles Owner, Builder), E-sign CO Co-Owner Template ID (role Co-Owner), Contract Countersigner, Test Mode / Test Email, and E-sign Status Webhook URL (this base's own status-back address, sent to the Zap as `callback` in the query string and `callback_url` in the metadata). Still to do: Ben changes the two Zaps to post back to the callback when one is sent (Lux sends none, so Lux is unaffected); templates with those role names; after each clone, copy the status-back automation's webhook address into Settings. Not rewired: Spec Book e-sign (waits for the spec sheets conversion). "E-sign – status back from Zapier" could not be re-saved through the API (webhook body references), so two of its notes still say "LUX"; edit those in the Airtable UI.
 - "Sales Package – ready → email" sends the finished proposal to Settings > Sales Package Email.
 - The Claude task is "Cornerstake dispatch (on change)". It should have only the Airtable and Dropbox connectors.
+
+## Demo base (12/12/26)
+
+**Cornerstake Demo Portal** is a duplicate of the Master Template with the sample jobs copied in from the old demo
+base. The copy was done base to base with two temporary webhook automations; the scripts and what was learned are in
+`tools/demo-data-bridge/`. Settings > Live in the demo base has Test Mode ticked, so e-sign sends from it go to the
+Test Email as non-binding test requests.
+
+E-sign documents (the change order authorization and the demo subcontract) are built from HTML with fixed field
+boxes; the builder script and the PDFs live in Dropbox under `_Master Template/E-sign Templates/`, not in this repo.
+The Dropbox Sign account allows five templates in total, which will not stretch to one subcontract template per
+builder; sending the PDF and its field layout with each request (`/signature_request/send` with
+`form_fields_per_document`) avoids the limit and is the likely next step.
