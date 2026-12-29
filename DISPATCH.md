@@ -53,6 +53,7 @@ Table and field IDs are the same in every builder base (each is a copy of the Ma
 | scopepdf | tasks/scope_pdfs.md | not converted yet |
 | specsheet, specbook | tasks/spec_sheets.md | not converted yet |
 | sales | tasks/sales_package.md | converted |
+| finish | tasks/finish_schedules.md | converted (added 12/29/26) |
 
 "Converted" means rewritten for any builder; none has been run yet.
 

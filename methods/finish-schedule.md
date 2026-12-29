@@ -1,0 +1,82 @@
+# Finish schedule from the takeoff (method)
+
+Writes every finish for one job into BASE's Finish Schedule: one row per room and item, each with its product, quantity, unit, pattern and source. First built on Lot 13 - Herzon in the Cornerstake Demo Portal (12/29/26). The rule (Ben): **no template lines**. Every row must apply to this job and come from its documents or its takeoff. Job Setup no longer copies Template rows (since 12/29/26).
+
+## Inputs
+
+From the job's Dropbox folder (builder's Dropbox Projects Folder, via `scripts/dbx.py --ns ...`):
+- **Takeoff** (required): the newest dated files in `Bids & Proposals/Takeoff/`: `takeoff.json`, `room_schedule.json`, `job_config.json`, plus the internal takeoff PDF. They supply floor SF per room, wall tile and backsplash surfaces, countertops, exterior areas by wall tag, roof, trim, closets, doors, windows and landscaping.
+- **Designer spec sheets**, one PDF per category (flooring, wall finish, metal, door hardware, wall slab and tile, slab/countertops, plumbing, appliances, lighting), usually in `Design Specs/`, `Design Specs/Specs/` or `Design/`. Read the tables with pymupdf `page.find_tables()`. It misses some pages, so also read every page's text (`page.get_text()`) and add the rows it missed by hand.
+- **Interior design package** (elevations, material boards, cabinet and lighting tags such as CAB-?, STAIN-1, L-1).
+- **Plan set** (the Architectural Plans file): window schedule, door schedule, electrical/RCP fixture tags, exterior lighting, wall/floor/roof assemblies sheet (siding, stone, decking, roofing), site/landscape planting legend.
+
+When there are no designer specs yet, still build the job's rows from the plans and takeoff: rooms, floors and areas, tile surfaces, windows and doors by type, plumbing fixtures counted from the plans, appliances by space, lighting tag counts. Leave Product blank with Status Not Started, and say in Finish Schedule Notes that the specs were not found.
+
+## Tables (field IDs are the same in every builder base)
+
+**Finish Schedule** `tblo23G67GbSnBfW5`
+
+| Field | ID |
+|---|---|
+| Selection copy (primary, "Room – Item") | fldMrqYXZqCj7ByhV |
+| Group (Exterior / Interior) | fldNRkEWCXC8yH64R |
+| Step | fld3lOU0XMM1HEDrg |
+| Rooms (single select; typecast adds choices) | fldO3sJMqnFMcybIa |
+| Room (link to Rooms) | fldjlFpEZpJVJkn9I |
+| Item | fld7HfyUfxf6gx8hH |
+| Unit (EA, SF, LF, SY, Box, Gallon, Set, Lot; there is no SQ, so convert roofing squares to SF) | fld0jO33IKZkC924N |
+| Product (link) | fldpHzk4f8JDzXE82 |
+| Job | fldD3NDZibeVlHr7g |
+| Std Budget Lines (multi-select) | fldB2Nfbo8YBOHVij |
+| Status (Not Started / Options Sent / Selected / Owner Approved / N/A) | fldLqG6zzOK4Ah3pR |
+| Pattern / Layout | fldpyRkbRMxQ8xpzP |
+| Qty | fldG51NhWftf29XRQ |
+| Notes | fldfGJSI74xKaU2PD |
+| Qty Source | fld0XIAbjMvawPUQK |
+
+Renderings fldqs86kexlU21KUb are filled by the Renderings sync automations; rows with no product are skipped.
+
+**Rooms** `tblWcnT6uIPXYR2yX`: Room fldoD0yejNRh3PLMB, Job fldHizd7Dlkxih1MN, Floor fldTLe7TbTi6xvASH, Room Type fldVoBUwLzhjzCEVo, Takeoff Rooms fldcr4hDupjiCOr68, Floor SF fldiKnqM8WddK69qy, Source fldNS30U6tjdtOjdU, Sort fldqwRmwwXGR5VQ9W.
+
+**Product Library** `tblmo7a06uUCr2jeT`: Product fldtxb0XEDrPG0Nvk, Category fldfbxoujEnb54EGB, Color/Finish fldO9skJMI0gRvPkY, Size fldJqSI6xYTEUEwPC, Brand fldsOjOqP5HBUWU19, Model/SKU fldKHKd9Gnr2ITMrt, Unit fldVK3Ae5nrUJKicE, Status fldRdLafldtvIA39k, Notes fldLXsfLwA8mV55XE.
+
+## Steps
+
+1. **Rooms.** Create one Rooms row per finish room in the room schedule, plus Whole House, Exterior, Outdoor Living and Landscape. Keep rooms the job already has (match by name) and fill in their Takeoff Rooms, Floor SF and Source; create the rest. Save a `room name -> record id` map.
+2. **Products.** Create one Product Library row per specified product (brand, model/SKU, finish, size, unit, and the spec tag in Notes). Reuse a row that already has the same brand + SKU. For categories with no selection yet, add a generic placeholder (e.g. "Cabinetry - not selected"). Save a `product key -> record id` map.
+3. **Lines.** Build every line in a script (`work/finish_lines.py`) so the build can be re-run. Cover each room:
+   - **Floors:** one line per room and floor tag, SF from the room schedule, pattern from the flooring spec.
+   - **Walls and ceilings:** paint or plaster by tag; garages and detached buildings separately; drywall finish level.
+   - **Wall tile and slab:** each surface from the takeoff's wall tile pass (shower walls to the ceiling, accent walls floor to ceiling, backsplashes from counter to ceiling). Put the measurement in Qty Source and the installer (tile vs slab fabricator) in Notes.
+   - **Countertops:** each CT tag with its SF, edge and sink detail.
+   - **Cabinets:** one line per run per room (LF to be scaled until cabinet drawings exist).
+   - **Plumbing:** every spec line, including rough-ins, drains, tanks, seats, push plates, hoses and elbows, with qty per spec. Rough-in items get Std Budget Line "Plumbing"; trim gets "Plumbing Fixtures". Add gas lines (dryer, fire pit: the plumber carries the full run) and hose bibs.
+   - **Appliances:** every APP tag with its SKU. Flag spec errors (e.g. a dryer listed with the washer's SKU).
+   - **Lighting and electrical:** tag counts by type from the electrical plans, vanity lights by room, fans, exhaust fans, speakers, devices, exterior and landscape lighting.
+   - **Glass and mirrors:** shower glass at walk-in showers only (none at tub/shower combos); vanity mirrors.
+   - **Doors, trim, hardware:** interior doors by type from the door schedule, levers, pocket pulls, hinges, exterior locksets, base trim, casing. No crown.
+   - **Finish carpentry:** closets (2 shelves + 2 rods; pantry and linen get 5 shelves; primary closet system), built-ins, wood ceilings, saunas, wine racks, trellises.
+   - **Windows and patio doors (Ben, 12/29/26): by type, never one row per window.** One row per window type (e.g. "Windows - fixed aluminum units", "Window walls - fixed + glass door") and one per patio door type (e.g. "Patio doors - 2-panel sliders", "3-panel sliders", "4-panel slider", "lift-slide", "folding"). Qty = number of units. Qty Source lists the marks and the total SF of opening, e.g. `A10.0: W14, W15, W18, W19 = 4 units, 322 SF`. Note any assumed sizes. The front entry door keeps its own row.
+   - **Exterior:** entry door, garage doors and openers, siding/stone/concrete by wall tag, roofing by type (SF), gutters, downspouts, soffits, exposed steel.
+   - **Outdoor and landscape:** decking, exterior tile, coping, pool finish and equipment, outdoor kitchen, fire pit, trees, shrubs and groundcover by size from the planting legend, mulch, irrigation.
+
+   Set Status to Selected when the spec names a product, otherwise Not Started. Put every assumption in Qty Source or Notes, marked "confirm".
+4. **Rows already on the job** (older Job Setup template rows, or an earlier build): never leave template rows alongside job lines, and never create duplicates.
+   - Map each existing row to the matching job line and **update it in place** with the job's content.
+   - A template row that doesn't apply: set Status = N/A, write `<M/D/YY> finish schedule: N/A. <reason>` in Notes, and clear Product. **Do not delete it**; list it in Finish Schedule Notes for a person.
+   - On a re-run, update the rows from the earlier build by Selection copy rather than creating new ones.
+5. **Write.** Send batches of 50 (the create/update maximum) with typecast on. Order: Rooms, then Products, then updates to existing rows, then new lines.
+6. **Check.**
+   - Count the job's rows and the status mix.
+   - Spot-check quantities against the takeoff: floor SF by room, wall tile, counters, roof SF, and window and door unit counts against the schedules.
+   - Confirm room and product links on a sample.
+
+## Report (Finish Schedule Notes, newest entry first)
+
+Write a dated entry that covers:
+- the sources used (spec sheet set and date, ID package, plan set, takeoff date and pass);
+- row counts by step and status;
+- template rows rewritten and set N/A;
+- flags to confirm: conflicts between sheets, spec errors, unselected categories, estimated quantities, counts to confirm.
+
+Save `finish_lines.py` and its JSON to the job's `Bids & Proposals/Takeoff/` folder as `<YYYY-MM-DD> Finish schedule - <file>`.
