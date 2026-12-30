@@ -42,7 +42,7 @@ Lock row: in BASE, **Claude PC Runs** (tblNrLpHxjy4QyEVk), the row named "Finish
 
 1. **FIND WORK.** Look for Job Name records with Finish Schedule Status = Requested and Takeoff Status = Needs Review or Approved.
    - Take the payload's job first, then the oldest.
-   - Do **1 job per run**: a build is long. List the others as waiting; their automation has already fired, so the re-check before release picks them up.
+   - Build one job at a time; after each, look again and take the next, up to 3 builds per run. A fire that arrives while this run holds the lock ends quietly, so nothing else will pick up the jobs waiting now: list any left after 3 builds as waiting.
    - A Requested job whose takeoff is not in yet is not an error. Leave it alone: its automation fires once the takeoff reaches Needs Review.
 2. **WAIT FOR A RUNNING TAKEOFF, THEN CLAIM THE JOB.** The takeoff task sets Takeoff Status = Needs Review before it writes the job's Rooms (method step 9), and this automation fires at that moment. So read the BASE lock row "Takeoff runs (cloud)": while its Last Reason starts with `RUNNING` and Last Started is within the last 3 hours, wait (check every 2 minutes, up to 60 minutes). If it is still running after 60 minutes, release this lock with `done: waiting on a takeoff run` and end; the job stays Requested; write at the top of Finish Schedule Notes that the build waited on a takeoff run and that clearing Finish Schedule Status and setting it back to Requested starts it again. Then set Finish Schedule Status = Building.
 3. **GET THE FILES.**
