@@ -46,7 +46,7 @@ Read `methods/scopes.md` and `methods/bid-check.md` in this repository. Who appr
   - Never set a job's Scope Status to Approved.
   - Never set any budget line's Scope Status (fldXVlzXXiFrJzrgZ), except to N/A as the N/A LINES rule allows. Approving a line copies the draft into Scope of Work, which can make a Bid Room record E-sign Ready and send a Dropbox Sign contract.
 - Never change Bid Request Date (fldt6tlXOYLv2XLdI).
-- **No PDFs in the cloud.** Write scope content to Airtable text fields only. In Claude Scope Reply / Claude reply, list the PDFs still to render: Exhibit A drafts, supplier quantity sheets, Scope Book.
+- **No PDFs in this task.** Write scope content to Airtable text fields only. The scope PDFs task (kind `scopepdf`, tasks/scope_pdfs.md) renders the Exhibit A drafts, supplier quantity sheets and Scope Book from that text once Scope Request Done is set. In Claude Scope Reply / Claude reply, list what it will need to render.
 - **What goes in an Exhibit A:**
   - Budget lines with Bid Phase "Do Not Send Email" never get a scope.
   - No prices, budgets or other bidders' names in any Exhibit A field.
@@ -264,7 +264,7 @@ Set the item to Working before anything else (see "One run at a time"). Then han
 - Do not change the Finish Schedule itself.
 
 **After any queue item changes a line's Exhibit A fields:**
-- Set that job's Scope Request Done (fldarbnVDmVYHBF4b) to today, so the hourly PC check re-renders the Exhibit A, supplier sheet and Scope Book PDFs.
+- Set that job's Scope Request Done (fldarbnVDmVYHBF4b) to today, so the scope PDFs task re-renders the Exhibit A, supplier sheet and Scope Book PDFs.
 - Add a dated line at the top of Claude Scope Reply saying which lines changed and why. Keep the earlier text.
 
 **On every item, write:**
