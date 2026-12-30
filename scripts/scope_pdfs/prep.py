@@ -12,7 +12,7 @@ Every input is the JSON the Airtable connector returns from list_records_for_tab
   budgets.json   Budgets rows of that job (fields: see BUD below)
   library.json   Scope Library, every row (fields: see LIB below)
   finish.json    Finish Schedule rows of that job (fields: see FIN below)
-  settings.json  Settings, the Live row (Builder Name, Brand Accent Color)
+  settings.json  Settings, the Live row (Builder Name and the brand fields: see SET below)
 --approved-dir  optional folder holding <budget record id>.pdf = the line's approved Scope of Work file,
                 when the task could download it; approved lines without one are re-rendered from text.
 --flags         optional text file, one quantity flag per line, for the book cover. Left out, the
@@ -39,7 +39,9 @@ LIB = dict(name='fldc9j7IjMHtwODrS', purpose='fldI1OuCnZUH23zrj', includes='fldZ
 FIN = dict(room='fldO3sJMqnFMcybIa', item='fld7HfyUfxf6gx8hH', status='fldLqG6zzOK4Ah3pR', qty='fldG51NhWftf29XRQ',
            unit='fld0jO33IKZkC924N', order='fldhsAz9HIXfzFtMg', qty_source='fld0XIAbjMvawPUQK', spec='fldj1MxYvnTjmPilp',
            lines='fldcjfj8WRaSFStus', layout='fldpyRkbRMxQ8xpzP', group='fldNRkEWCXC8yH64R')
-SET = dict(builder='fldHT0mJv3tp0M1EY', accent='fldWaJfwMt7pHxfuL')
+SET = dict(builder='fldHT0mJv3tp0M1EY', accent='fldWaJfwMt7pHxfuL', primary='fldctGLQ3OxGS4mWg',
+           heading_font='fldTv2OCknoBPbKgz', body_font='fldUJE1mTnYKVFo5Y', footer='fldmZUvg6CHV0mlLh',
+           prepared='fldkmLFjlCBWe27B0')
 
 CLOSED_TASK = {'Complete', 'Complete - Needs Billing', 'Not Applicable'}
 CONTRACTED_TASK = {'Contracted', 'Approved Bid'}
@@ -162,6 +164,7 @@ def main():
     ap.add_argument('--today')
     ap.add_argument('--approved-dir')
     ap.add_argument('--flags')
+    ap.add_argument('--logo', help='local copy of Settings > Logo (header lockup), else Brand Logo')
     A = ap.parse_args()
 
     job = load(A.job)[0]
@@ -170,6 +173,18 @@ def main():
     if not builder:
         sys.exit('Settings > Builder Name is blank')
     accent = (val(S, SET['accent']) or '').strip()
+    hexok = lambda c: bool(re.match(r'^#[0-9A-Fa-f]{6}$', (c or '').strip()))
+    brand = dict(builder=builder)
+    if hexok(accent):
+        brand['accent'] = accent.strip()
+    if hexok(val(S, SET['primary'])):
+        brand['primary'] = val(S, SET['primary']).strip()
+    for k in ('heading_font', 'body_font', 'footer'):
+        if (val(S, SET[k]) or '').strip():
+            brand[k] = val(S, SET[k]).strip()
+    brand['prepared_by_cornerstake'] = bool(val(S, SET['prepared']))
+    if A.logo and os.path.exists(A.logo):
+        brand['logo'] = os.path.abspath(A.logo)
     clean = make_cleaner(builder)
     today = A.today or datetime.date.today().isoformat()
     done = val(job, JOB['done']) or ''
@@ -230,7 +245,7 @@ def main():
                 sel = sel.strip().strip('"').replace('""', '"')
                 if sel == item:
                     sel = ''
-                if fv('layout'):
+                if fv('layout') and fv('layout').lower() not in sel.lower():
                     sel = (sel + ' · ' if sel else '') + 'Layout: ' + fv('layout')
                 rows.append(dict(room=fv('room') or '', item=item, selection=clean(sel),
                                  status=fv('status') or '', net=fv('qty'), unit=fv('unit') or '',
@@ -285,7 +300,7 @@ def main():
         flags = scope_reply_flags(val(job, JOB['reply']) or '')
 
     data = dict(
-        brand=dict(builder=builder, **({'accent': accent} if re.match(r'^#[0-9A-Fa-f]{6}$', accent or '') else {})),
+        brand=brand,
         job=dict(id=job['id'], name=val(job, JOB['name']), date=today, scope_request_done=done,
                  scope_status=val(job, JOB['scope_status']) or '', takeoff_status=val(job, JOB['takeoff_status']) or '',
                  takeoff_pass=val(job, JOB['takeoff_pass']) or '', plan_set=val(job, JOB['plan_set']) or '',

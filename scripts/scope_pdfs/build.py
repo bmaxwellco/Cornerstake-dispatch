@@ -14,8 +14,11 @@ Writes into OUTDIR:
 Every line's PDF is rendered on every run (the book needs them all). The task decides which ones to
 upload and attach, using each line's needs_pdf and contracted flags in data.json.
 
-The look: the builder's logo and accent color when data.json brand has them, else Cornerstake HQ's.
-Needs: pip install weasyprint pypdf ; npm (fonts come from @fontsource/inter-tight on first run).
+The look comes from data.json brand (prep.py fills it from Settings > Live): logo (local file), primary and
+accent colors, heading and body fonts (any Google font, fetched from npm @fontsource), document footer and
+"Prepared by Cornerstake HQ". Anything left out falls back to plain black and white in Inter Tight with the
+builder's name as the header (methods/scopes.md).
+Needs: pip install weasyprint pypdf ; npm.
 """
 import html, json, os, re, subprocess, sys, tarfile, io
 
@@ -24,29 +27,42 @@ from pypdf import PdfReader, PdfWriter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONTS = os.environ.get('CS_FONT_DIR', os.path.join(os.path.expanduser('~'), '.cache', 'cs-fonts'))
-CS_LOGO = os.path.join(HERE, '..', '..', 'assets', 'cornerstake-hq_logo_horizontal_full-color.png')
 INK, MUTED, RULE, PANEL, ORANGE = '#14171A', '#5B6168', '#D9DBD6', '#F1F2EE', '#D9822B'
 
 
-def ensure_fonts():
+def ensure_font(name):
+    """Fetch a Google font from npm (@fontsource/<slug>, allowed through the proxy). Returns its slug or None."""
+    slug = re.sub(r'[^a-z0-9]+', '-', (name or '').lower()).strip('-')
+    if not slug:
+        return None
     os.makedirs(FONTS, exist_ok=True)
-    short = 'inter-tight'
-    if not any(d.startswith(f'fontsource-{short}-') and os.path.isdir(os.path.join(FONTS, d)) for d in os.listdir(FONTS)):
-        tgz = subprocess.run(['npm', 'pack', '@fontsource/inter-tight', '--silent'], cwd=FONTS, check=True,
-                             capture_output=True, text=True).stdout.strip().splitlines()[-1]
+    if not any(d.startswith(f'fontsource-{slug}-') and os.path.isdir(os.path.join(FONTS, d, 'package')) for d in os.listdir(FONTS)):
+        try:
+            tgz = subprocess.run(['npm', 'pack', f'@fontsource/{slug}', '--silent'], cwd=FONTS, check=True,
+                                 capture_output=True, text=True).stdout.strip().splitlines()[-1]
+        except Exception:
+            return None
         dest = os.path.join(FONTS, tgz[:-4])
         os.makedirs(dest, exist_ok=True)
         with tarfile.open(os.path.join(FONTS, tgz)) as t:
             t.extractall(dest, filter='data')
+    return slug
 
 
-def font_url(name):
+def font_url(slug, weight):
+    """file:// URL of the nearest available latin weight of a fetched font."""
     for d in os.listdir(FONTS):
-        if d.startswith('fontsource-inter-tight-'):
-            p = os.path.join(FONTS, d, 'package', 'files', name)
-            if os.path.exists(p):
-                return 'file://' + p
-    raise SystemExit('font missing: ' + name)
+        files = os.path.join(FONTS, d, 'package', 'files')
+        if d.startswith(f'fontsource-{slug}-') and os.path.isdir(files):
+            have = {}
+            for fn in os.listdir(files):
+                m = re.match(rf'{re.escape(slug)}-latin-(\d+)-normal\.woff2?$', fn)
+                if m:
+                    have.setdefault(int(m.group(1)), fn)
+            if have:
+                w = min(have, key=lambda x: (abs(x - weight), -x))
+                return 'file://' + os.path.join(files, have[w])
+    raise SystemExit(f'font missing: {slug} {weight}')
 
 
 def e(s):
@@ -72,7 +88,6 @@ def num(v):
 
 class Doc:
     def __init__(self, data):
-        ensure_fonts()
         self.D = data
         B = data.get('brand') or {}
         self.builder = B['builder']
@@ -81,37 +96,44 @@ class Doc:
         own = bool(B.get('logo') and os.path.exists(B['logo']))
         self.logo = ('file://' + os.path.abspath(B['logo'])) if own else None
         self.acc = B.get('accent') or INK
+        self.primary = B.get('primary') or INK
+        self.footer = (B.get('footer') or '').strip()
+        self.prepared = bool(B.get('prepared_by_cornerstake'))
+        self.body_font = ensure_font(B.get('body_font')) or ensure_font('Inter Tight')
+        self.head_font = ensure_font(B.get('heading_font')) or self.body_font
         self.job = data['job']
         self.date = self.job['date']
         y, m, d = self.date.split('-')
         self.date_label = f'{int(m)}/{int(d)}/{y[2:]}'
 
     def css(self, footer_left):
-        f = lambda w: font_url(f'inter-tight-latin-{w}-normal.woff2')
-        return f"""
-@font-face {{ font-family: 'CS'; src: url('{f(400)}'); font-weight: 400; }}
-@font-face {{ font-family: 'CS'; src: url('{f(500)}'); font-weight: 500; }}
-@font-face {{ font-family: 'CS'; src: url('{f(600)}'); font-weight: 600; }}
-@font-face {{ font-family: 'CS'; src: url('{f(700)}'); font-weight: 700; }}
+        faces = ''.join(f"@font-face {{ font-family: '{fam}'; src: url('{font_url(slug, w)}'); font-weight: {w}; }}\n"
+                        for fam, slug in (('CS', self.body_font), ('HD', self.head_font)) for w in (400, 500, 600, 700))
+        if self.footer and footer_left.startswith(self.builder + ' · '):
+            footer_left = footer_left[len(self.builder) + 3:]
+        left = ' · '.join(x for x in (self.footer, footer_left) if x)
+        right = ('"Prepared by Cornerstake HQ · Page " counter(page) " of " counter(pages)' if self.prepared
+                 else '"Page " counter(page) " of " counter(pages)')
+        return faces + f"""
 @page {{ size: letter; margin: 0.62in 0.6in 0.7in 0.6in;
-  @bottom-left {{ content: "{e(footer_left)}"; font: 400 7.5pt 'CS'; color: {MUTED}; }}
-  @bottom-right {{ content: "Page " counter(page) " of " counter(pages); font: 400 7.5pt 'CS'; color: {MUTED}; }} }}
+  @bottom-left {{ content: "{e(left)}"; font: 400 7pt 'CS'; color: {MUTED}; width: 75%; }}
+  @bottom-right {{ content: {right}; font: 400 7pt 'CS'; color: {MUTED}; }} }}
 * {{ box-sizing: border-box; }}
 body {{ font: 400 9.6pt/1.42 'CS'; color: {INK}; margin: 0; }}
 .top {{ display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2.5pt solid {self.acc};
   padding-bottom: 9pt; margin-bottom: 10pt; }}
-.top img {{ height: 26pt; }}
+.top img {{ height: 30pt; }}
 .top .r {{ text-align: right; }}
-.word {{ font: 700 15pt/1 'CS'; letter-spacing: -.01em; padding-top: 4pt; white-space: nowrap; }}
+.word {{ font: 700 15pt/1 'HD'; color: {self.primary}; letter-spacing: -.01em; padding-top: 4pt; white-space: nowrap; }}
 .eyebrow {{ font: 600 7.6pt 'CS'; letter-spacing: .12em; text-transform: uppercase; color: {self.acc}; }}
-h1 {{ font: 700 19pt/1.12 'CS'; margin: 3pt 0 2pt; letter-spacing: -.01em; }}
+h1 {{ font: 500 21pt/1.12 'HD'; margin: 3pt 0 2pt; letter-spacing: -.01em; color: {self.primary}; }}
 .sub {{ color: {MUTED}; font-size: 9pt; }}
 .meta {{ width: 100%; border: 0.7pt solid {RULE}; margin: 0 0 10pt; font-size: 9pt; }}
 .meta td {{ width: 25%; padding: 5pt 8pt; border: 0; border-right: 0.7pt solid {RULE}; }}
 .meta td:last-child {{ border-right: 0; }}
 .meta b {{ display: block; font: 600 6.8pt 'CS'; letter-spacing: .08em; text-transform: uppercase; color: {MUTED}; }}
 .note {{ background: {PANEL}; border-radius: 4pt; padding: 6pt 9pt; font-size: 8.4pt; color: #33383D; margin-bottom: 10pt; }}
-h2 {{ font: 700 10.4pt 'CS'; margin: 12pt 0 4pt; padding-bottom: 2pt; border-bottom: 0.7pt solid {RULE};
+h2 {{ font: 600 11pt 'HD'; color: {self.primary}; margin: 12pt 0 4pt; padding-bottom: 2pt; border-bottom: 0.7pt solid {RULE};
   page-break-after: avoid; }}
 h3 {{ font: 600 8pt 'CS'; letter-spacing: .08em; text-transform: uppercase; color: {self.acc}; margin: 8pt 0 3pt;
   page-break-after: avoid; }}
@@ -127,10 +149,10 @@ tr.room td {{ background: {PANEL}; font-weight: 600; font-size: 7.8pt; letter-sp
 .orange {{ color: {ORANGE}; font-weight: 600; }}
 .sign {{ margin-top: 16pt; display: flex; gap: 24pt; font-size: 8pt; color: {MUTED}; page-break-inside: avoid; }}
 .sign div {{ flex: 1; border-top: 0.7pt solid {INK}; padding-top: 3pt; }}
-.banner {{ background: {INK}; color: #fff; border-radius: 4pt; padding: 6pt 9pt; font-weight: 600; margin-bottom: 10pt; }}
+.banner {{ background: {self.primary}; color: #fff; border-radius: 4pt; padding: 6pt 9pt; font-weight: 600; margin-bottom: 10pt; }}
 .kf {{ display: flex; gap: 8pt; margin: 8pt 0 12pt; }}
 .kf div {{ flex: 1; background: {PANEL}; border-radius: 5pt; padding: 8pt 10pt; }}
-.kf b {{ display: block; font: 700 20pt/1 'CS'; color: {self.acc}; }}
+.kf b {{ display: block; font: 600 20pt/1 'HD'; color: {self.acc}; }}
 .kf span {{ font-size: 7.8pt; color: {MUTED}; }}
 .two {{ columns: 2; column-gap: 18pt; }}
 .small {{ font-size: 8pt; }}
@@ -178,7 +200,7 @@ if attached). {e(qty_note)}Changes go through the Agreement's change order proce
         if lib.get('qty_basis'):
             b.append(f"<h2>Quantity basis</h2><p>{e(lib['qty_basis'])}</p>")
         b.append('<div class="sign"><div>Subcontractor initials</div><div>Date</div><div>' + e(self.builder) + ' initials</div></div>')
-        footer = f"{self.builder} · Exhibit A · {L['description']} · {J['name']}" + (f" · library {lib['version']}" if lib.get('version') else '')
+        footer = f"{self.builder} · Exhibit A · {L['description']} · {J['name']}"
         return self.pdf(''.join(b), footer, path)
 
     # ---------- supplier sheets ----------
@@ -261,7 +283,7 @@ Rows in orange still need a selection or a quantity.</div>""")
     def stamp(self, text, dark):
         """One-page overlay with a pill at the top right."""
         bg, fg = ('#14171A', '#FFFFFF') if dark else (ORANGE, '#FFFFFF')
-        f = font_url('inter-tight-latin-700-normal.woff2')
+        f = font_url(self.body_font, 700)
         doc = f"""<html><head><style>@font-face {{font-family:'CS';src:url('{f}');font-weight:700;}}
 @page {{ size: letter; margin: 0; }} body {{ margin: 0; }}
 .p {{ position: absolute; top: 0.2in; right: 0.6in; background: {bg}; color: {fg}; font: 700 7.4pt 'CS'; letter-spacing: .1em;

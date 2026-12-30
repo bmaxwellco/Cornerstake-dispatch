@@ -2,7 +2,7 @@
 
 Reached from DISPATCH.md after the base check and settings load. **This block overrides anything below that disagrees.**
 - BASE is the builder's base. "Today" is in the builder's time zone. Job folders are in Settings > Dropbox Projects Folder; Dropbox goes through `python3 scripts/dbx.py --ns <namespace id> ...` only.
-- "The builder" is the client builder whose base this is. Every PDF carries Settings > Builder Name, and the builder's logo and accent color when Settings > Brand Logo / Brand Accent Color are filled. Left blank, the documents are plain black and white with the builder's name as the header (methods/scopes.md): never another company's name or logo.
+- "The builder" is the client builder whose base this is. Every PDF carries Settings > Builder Name and the builder's look from Settings > Live: Logo (header lockup; Brand Logo if Logo is blank), Brand Color Primary, Brand Accent Color, Heading Font, Body Font (any Google font), Document Footer and Show Prepared by Cornerstake. Left blank, the documents are plain black and white in Inter Tight with the builder's name as the header (methods/scopes.md): never another company's name or logo.
 - No Zapier, Outlook, Projects tool or push notifications here; never send email. Load no lux-* skill. Never read or write any base but BASE. Never commit or push to this repository.
 
 Converted 12/30/26 from Lux's "scope PDFs (cloud)" task. Lux rendered from per-job scripts kept in each Lux job folder; here one renderer in this repository does every builder and job: `scripts/scope_pdfs/prep.py` turns the Airtable exports into `data.json`, and `scripts/scope_pdfs/build.py` renders every PDF from it. Neither script calls Airtable or Dropbox; this task does the reading, uploading and attaching.
@@ -37,7 +37,7 @@ Text cleaning (prep.py, on everything sub-facing): "Lux", "LUX" and "Builder" be
 
 **Finish Schedule** tblo23G67GbSnBfW5: Job fldD3NDZibeVlHr7g, Rooms fldO3sJMqnFMcybIa, Item fld7HfyUfxf6gx8hH, Status fldLqG6zzOK4Ah3pR, Qty fldG51NhWftf29XRQ, Unit fld0jO33IKZkC924N, Order Qty (+10%) fldhsAz9HIXfzFtMg, Qty Source fld0XIAbjMvawPUQK, Spec fldj1MxYvnTjmPilp, Budget Lines fldcjfj8WRaSFStus, Pattern / Layout fldpyRkbRMxQ8xpzP, Group fldNRkEWCXC8yH64R.
 
-**Settings** tbl0dq2LqgK5LPSG7 (Live row): Builder Name fldHT0mJv3tp0M1EY, Brand Logo flddlfui9NH3MqJbJ, Brand Accent Color fldWaJfwMt7pHxfuL, Dropbox Projects Folder fldOYFiYzF2raJoMv, Time Zone fldQCbxI8BmWJB4LH.
+**Settings** tbl0dq2LqgK5LPSG7 (Live row): Builder Name fldHT0mJv3tp0M1EY, Logo fldFXb5wqcWfInlFM, Brand Logo flddlfui9NH3MqJbJ, Brand Color Primary fldctGLQ3OxGS4mWg, Brand Accent Color fldWaJfwMt7pHxfuL, Heading Font fldTv2OCknoBPbKgz, Body Font fldUJE1mTnYKVFo5Y, Document Footer fldmZUvg6CHV0mlLh, Show Prepared by Cornerstake fldkmLFjlCBWe27B0, Dropbox Projects Folder fldOYFiYzF2raJoMv, Time Zone fldQCbxI8BmWJB4LH.
 
 ## How to run
 - Work unattended; do not ask questions. Keep a task list. State at the top of the summary any reading you took of something ambiguous.
@@ -66,7 +66,7 @@ Quick way: list Job Name records with Scope Status Needs Review or Approved and 
 - `library.json`: every Scope Library row, the Scope Library fields above.
 - `finish.json`: Finish Schedule where Job contains the job name, the Finish Schedule fields above.
 - `settings.json`: the Settings Live row.
-- Brand logo: if Settings > Brand Logo has a file, download its URL to `work/<job>/logo.png` (curl -L). If the download is refused, build without it and say so.
+- Brand logo: download Settings > Logo (else Brand Logo) to `work/<job>/logo.png` (curl -L) and pass `--logo work/<job>/logo.png` to prep.py. If the download is refused, build without it and say so.
 - Approved lines: for each line with Scope Status Approved and a Scope of Work file, try to download that file to `work/<job>/approved/<budget record id>.pdf`. The book uses the approved file where it has one; otherwise it re-renders the line from its text (say so in the summary).
 - `flags.txt` (optional): one line per quantity or setup flag the builder must settle. Leave it out and prep.py takes the Flags block of the newest Claude Scope Reply entry.
 
@@ -75,8 +75,7 @@ Quick way: list Job Name records with Scope Status Needs Review or Approved and 
 TODAY=$(TZ=<builder zone> date +%F)
 python3 scripts/scope_pdfs/prep.py --job work/<job>/job.json --budgets work/<job>/budgets.json \
   --library work/<job>/library.json --finish work/<job>/finish.json --settings work/<job>/settings.json \
-  --out work/<job>/data.json --today $TODAY [--approved-dir work/<job>/approved] [--flags work/<job>/flags.txt]
-# with a logo: add "logo": "<abs path>" to data.json brand before building
+  --out work/<job>/data.json --today $TODAY [--logo work/<job>/logo.png] [--approved-dir work/<job>/approved] [--flags work/<job>/flags.txt]
 python3 scripts/scope_pdfs/build.py work/<job>/data.json work/<job>/out
 ```
 prep.py prints what each line gets and its warnings; build.py prints the counts and the `checks` list, and writes `out/manifest.json` (per file: line, kind, pages, `attach`, `attach_to`).
