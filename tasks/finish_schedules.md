@@ -44,7 +44,7 @@ Lock row: in BASE, **Claude PC Runs** (tblNrLpHxjy4QyEVk), the row named "Finish
    - Take the payload's job first, then the oldest.
    - Do **1 job per run**: a build is long. List the others as waiting; their automation has already fired, so the re-check before release picks them up.
    - A Requested job whose takeoff is not in yet is not an error. Leave it alone: its automation fires once the takeoff reaches Needs Review.
-2. **CLAIM THE JOB.** Set Finish Schedule Status = Building.
+2. **WAIT FOR A RUNNING TAKEOFF, THEN CLAIM THE JOB.** The takeoff task sets Takeoff Status = Needs Review before it writes the job's Rooms (method step 9), and this automation fires at that moment. So read the BASE lock row "Takeoff runs (cloud)": while its Last Reason starts with `RUNNING` and Last Started is within the last 3 hours, wait (check every 2 minutes, up to 60 minutes). If it is still running after 60 minutes, release this lock with `done: waiting on a takeoff run` and end; the job stays Requested; write at the top of Finish Schedule Notes that the build waited on a takeoff run and that clearing Finish Schedule Status and setting it back to Requested starts it again. Then set Finish Schedule Status = Building.
 3. **GET THE FILES.**
    - Find the job folder, as tasks/takeoff_runs.md (JOB FOLDERS) does.
    - Download the newest dated takeoff JSON files and the internal takeoff PDF from `Bids & Proposals/Takeoff/`.
@@ -62,7 +62,7 @@ Lock row: in BASE, **Claude PC Runs** (tblNrLpHxjy4QyEVk), the row named "Finish
 
 - Never set Finish Schedule Status to Approved: approval is a person's call.
 - Never delete records or files. Never send email.
-- Change no Airtable fields other than Finish Schedule rows, Rooms, Product Library, Finish Schedule Status / Notes, and the one Takeoff Notes line.
+- Change no Airtable fields other than Finish Schedule rows, Rooms (new rows and the Takeoff Rooms / Floor SF / Source of existing ones; never rename a room), Product Library, Finish Schedule Status / Notes, and the one Takeoff Notes line.
 - Never copy products, vendors or prices from another builder's base.
 
 ## FAILURES

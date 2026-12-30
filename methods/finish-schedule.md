@@ -28,6 +28,8 @@ When there are no designer specs yet, still build the job's rows from the plans 
 | Product (link) | fldpHzk4f8JDzXE82 |
 | Job | fldD3NDZibeVlHr7g |
 | Std Budget Lines (multi-select) | fldB2Nfbo8YBOHVij |
+| Budget Line (link to the job's Budgets row) | fldcjfj8WRaSFStus |
+| Task (link to the job's schedule task) | fld5oNWZ6jR2sDlFE |
 | Status (Not Started / Options Sent / Selected / Owner Approved / N/A) | fldLqG6zzOK4Ah3pR |
 | Pattern / Layout | fldpyRkbRMxQ8xpzP |
 | Qty | fldG51NhWftf29XRQ |
@@ -38,11 +40,13 @@ Renderings fldqs86kexlU21KUb are filled by the Renderings sync automations; rows
 
 **Rooms** `tblWcnT6uIPXYR2yX`: Room fldoD0yejNRh3PLMB, Job fldHizd7Dlkxih1MN, Floor fldTLe7TbTi6xvASH, Room Type fldVoBUwLzhjzCEVo, Takeoff Rooms fldcr4hDupjiCOr68, Floor SF fldiKnqM8WddK69qy, Source fldNS30U6tjdtOjdU, Sort fldqwRmwwXGR5VQ9W.
 
+**Schedule** `tblgujMDrwW0l1cKo`: Tag # fldNMKiHxtji0AGRV; the job's tasks are Job Name > Tasks fldqQRL0soJcnfapX. **Budgets** `tbllh928KBntp8uFZ`: Description fldMWbqrQtnveW4zU, Job fld0mVf12vQmQqKUU.
+
 **Product Library** `tblmo7a06uUCr2jeT`: Product fldtxb0XEDrPG0Nvk, Category fldfbxoujEnb54EGB, Color/Finish fldO9skJMI0gRvPkY, Size fldJqSI6xYTEUEwPC, Brand fldsOjOqP5HBUWU19, Model/SKU fldKHKd9Gnr2ITMrt, Unit fldVK3Ae5nrUJKicE, Status fldRdLafldtvIA39k, Notes fldLXsfLwA8mV55XE.
 
 ## Steps
 
-1. **Rooms.** Create one Rooms row per finish room in the room schedule, plus Whole House, Exterior, Outdoor Living and Landscape. Keep rooms the job already has (match by name) and fill in their Takeoff Rooms, Floor SF and Source; create the rest. Save a `room name -> record id` map.
+1. **Rooms (named off the plans).** The takeoff run already wrote the job's Rooms from its room schedule with `scripts/takeoff/rooms_lib.py`: bathrooms named by floor (`Main Powder`, `2nd Floor Bath 1`, `Basement Bath`), bedrooms grouped, plus the standard rooms (Whole House, Exterior, Outdoor Living, Kitchen, Great Room, Office, Fireplace, Stairs). **Use those rows and never rename them**: renderings and spec sheets match on them. For every other finish space in `room_schedule.json` that needs its own lines (each bedroom, closets, halls, garage, wine room), add a Rooms row named as the plan tags it (`Bedroom 3`, `Hall + Gallery`), with its floor, type, Floor SF and Source `Finish schedule <date> - room_schedule.json`. Add Landscape if the job has landscape lines. Save a `room name -> record id` map; every line links to one room.
 2. **Products.** Create one Product Library row per specified product (brand, model/SKU, finish, size, unit, and the spec tag in Notes). Reuse a row that already has the same brand + SKU. For categories with no selection yet, add a generic placeholder (e.g. "Cabinetry - not selected"). Save a `product key -> record id` map.
 3. **Lines.** Build every line in a script (`work/finish_lines.py`) so the build can be re-run. Cover each room:
    - **Floors:** one line per room and floor tag, SF from the room schedule, pattern from the flooring spec.
@@ -61,10 +65,16 @@ Renderings fldqs86kexlU21KUb are filled by the Renderings sync automations; rows
    - **Outdoor and landscape:** decking, exterior tile, coping, pool finish and equipment, outdoor kitchen, fire pit, trees, shrubs and groundcover by size from the planting legend, mulch, irrigation.
 
    Set Status to Selected when the spec names a product, otherwise Not Started. Put every assumption in Qty Source or Notes, marked "confirm".
+
+   On every line also set:
+   - **Rooms** (single select) to the room's name, and **Room** (link) to its Rooms row.
+   - **Task**: the job's design milestone task by Tag #: **1087** (Preliminary Exterior Selections) when Group = Exterior, **1088** (Preliminary Interior Selections) when Group = Interior. Find them among Job Name > Tasks; if the job has no schedule yet, leave Task blank and say so in the notes.
+   - **Std Budget Lines** to the builder's budget line names that pay for it, and **Budget Line** to the job's Budgets rows with those Descriptions.
 4. **Rows already on the job** (older Job Setup template rows, or an earlier build): never leave template rows alongside job lines, and never create duplicates.
    - Map each existing row to the matching job line and **update it in place** with the job's content.
    - A template row that doesn't apply: set Status = N/A, write `<M/D/YY> finish schedule: N/A. <reason>` in Notes, and clear Product. **Do not delete it**; list it in Finish Schedule Notes for a person.
    - On a re-run, update the rows from the earlier build by Selection copy rather than creating new ones.
+   - A job that already had finish rows is only rebuilt when a person set its Finish Schedule Status to Requested. Rows with Status Selected / Owner Approved or a Product keep their product and status: update quantities and sources around them, and list any conflict in Finish Schedule Notes rather than overwrite it.
 5. **Write.** Send batches of 50 (the create/update maximum) with typecast on. Order: Rooms, then Products, then updates to existing rows, then new lines.
 6. **Check.**
    - Count the job's rows and the status mix.
