@@ -51,7 +51,7 @@ Lock row: in BASE, **Claude PC Runs** (tblNrLpHxjy4QyEVk), the row named "Finish
    - Download the plan set from `Drawings/` (the file named like the Architectural Plans attachment; never an OLD-prefixed copy).
    - Download every designer spec PDF and the interior design package (search `Design Specs/`, `Design/`, `Specs/`, `Interior Design/`; use `dbx.py search "spec" "/<job folder>"` if needed).
    - If there is no takeoff JSON at all, put the job back to Requested, write the reason at the top of Finish Schedule Notes, and stop for this job.
-4. **BUILD.** Follow the method's steps 1-6. Update existing rows in place and set rows that don't apply to N/A; never delete. Windows and patio doors go in by type, never one row per window.
+4. **BUILD.** Follow the method's steps 1-6. Update existing rows in place and set rows that don't apply to N/A; never delete. Windows are one row for the whole job and interior doors are one row for the whole job, never split by opening type (Ben, 12/30/26). Patio doors go in by type.
 5. **DELIVER.**
    - Upload `finish_lines.py` and its JSON to the Takeoff folder.
    - Write the new entry at the top of Finish Schedule Notes.

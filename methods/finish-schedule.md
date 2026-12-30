@@ -10,7 +10,7 @@ From the job's Dropbox folder (builder's Dropbox Projects Folder, via `scripts/d
 - **Interior design package** (elevations, material boards, cabinet and lighting tags such as CAB-?, STAIN-1, L-1).
 - **Plan set** (the Architectural Plans file): window schedule, door schedule, electrical/RCP fixture tags, exterior lighting, wall/floor/roof assemblies sheet (siding, stone, decking, roofing), site/landscape planting legend.
 
-When there are no designer specs yet, still build the job's rows from the plans and takeoff: rooms, floors and areas, tile surfaces, windows and doors by type, plumbing fixtures counted from the plans, appliances by space, lighting tag counts. Leave Product blank with Status Not Started, and say in Finish Schedule Notes that the specs were not found.
+When there are no designer specs yet, still build the job's rows from the plans and takeoff: rooms, floors and areas, tile surfaces, windows (one row), interior doors (one row), patio and exterior doors by type, plumbing fixtures counted from the plans, appliances by space, lighting tag counts. Leave Product blank with Status Not Started, and say in Finish Schedule Notes that the specs were not found.
 
 ## Tables (field IDs are the same in every builder base)
 
@@ -58,9 +58,11 @@ Renderings fldqs86kexlU21KUb are filled by the Renderings sync automations; rows
    - **Appliances:** every APP tag with its SKU. Flag spec errors (e.g. a dryer listed with the washer's SKU).
    - **Lighting and electrical:** tag counts by type from the electrical plans, vanity lights by room, fans, exhaust fans, speakers, devices, exterior and landscape lighting.
    - **Glass and mirrors:** shower glass at walk-in showers only (none at tub/shower combos); vanity mirrors.
-   - **Doors, trim, hardware:** interior doors by type from the door schedule, levers, pocket pulls, hinges, exterior locksets, base trim, casing. No crown.
+   - **Interior doors (Ben, 12/30/26): ONE row for the whole job**, "Whole House – Interior Door Style". Never a row per opening type (swing, pocket, pair, bypass, barn) or per floor. Qty = total openings. Qty Source gives the count by opening type with the door marks; sizes, pocket frames and track go in Notes. If the door finish differs by floor, link every product to the same row and say in Notes which goes where. Only an existing Office – Doors row and fire-rated garage doors stay separate; do not count them twice.
+   - **Trim and hardware:** levers, pocket pulls, hinges, exterior locksets, base trim, casing. No crown.
    - **Finish carpentry:** closets (2 shelves + 2 rods; pantry and linen get 5 shelves; primary closet system), built-ins, wood ceilings, saunas, wine racks, trellises.
-   - **Windows and patio doors (Ben, 12/29/26): by type, never one row per window.** One row per window type (e.g. "Windows - fixed aluminum units", "Window walls - fixed + glass door") and one per patio door type (e.g. "Patio doors - 2-panel sliders", "3-panel sliders", "4-panel slider", "lift-slide", "folding"). Qty = number of units. Qty Source lists the marks and the total SF of opening, e.g. `A10.0: W14, W15, W18, W19 = 4 units, 322 SF`. Note any assumed sizes. The front entry door keeps its own row.
+   - **Windows (Ben, 12/30/26): ONE row for the whole job**, "Exterior – Window Type & Color". Never a row per window, per size or per operation (casement, fixed, awning, egress). Qty = total units. Qty Source gives the total SF of opening and the count by operation with its marks, e.g. `A-600: 26 units, 344.5 SF = casement 17 (1B x2, ...), awning 5 (...), fixed 1 (2G)`. Note any assumed sizes. If more than one window product is specified, link every product to the same row and say in Notes which goes where.
+   - **Patio doors:** one row per patio door type (2-panel slider, multi-slide, lift-slide, folding), same Qty and Qty Source rules. The front entry door keeps its own row.
    - **Exterior:** entry door, garage doors and openers, siding/stone/concrete by wall tag, roofing by type (SF), gutters, downspouts, soffits, exposed steel.
    - **Outdoor and landscape:** decking, exterior tile, coping, pool finish and equipment, outdoor kitchen, fire pit, trees, shrubs and groundcover by size from the planting legend, mulch, irrigation.
 
@@ -74,6 +76,7 @@ Renderings fldqs86kexlU21KUb are filled by the Renderings sync automations; rows
    - Map each existing row to the matching job line and **update it in place** with the job's content.
    - A template row that doesn't apply: set Status = N/A, write `<M/D/YY> finish schedule: N/A. <reason>` in Notes, and clear Product. **Do not delete it**; list it in Finish Schedule Notes for a person.
    - On a re-run, update the rows from the earlier build by Selection copy rather than creating new ones.
+   - If an earlier build split windows or interior doors into several rows, move the counts, marks and notes into the one row, set the extra rows to N/A ("combined into <row>") and list them for a person to delete.
    - A job that already had finish rows is only rebuilt when a person set its Finish Schedule Status to Requested. Rows with Status Selected / Owner Approved or a Product keep their product and status: update quantities and sources around them, and list any conflict in Finish Schedule Notes rather than overwrite it.
 5. **Write.** Send batches of 50 (the create/update maximum) with typecast on. Order: Rooms, then Products, then updates to existing rows, then new lines.
 6. **Check.**
