@@ -51,7 +51,7 @@ Table and field IDs are the same in every builder base (each is a copy of the Ma
 | scope, queue | tasks/scope_requests.md | converted |
 | bid | tasks/bid_check.md | converted |
 | scopepdf | tasks/scope_pdfs.md | converted (added 12/30/26; first run done by hand on Lot 13 - Herzon in the Demo Portal) |
-| specsheet, specbook | tasks/spec_sheets.md | not converted yet |
+| specsheet, specbook | tasks/spec_sheets.md | converted (added 12/30/26; first run done by hand on Lot 13 - Herzon in the Demo Portal, Dotto look; Spec Book owner e-sign not converted) |
 | sales | tasks/sales_package.md | converted |
 | finish | tasks/finish_schedules.md | converted (added 12/29/26) |
 
