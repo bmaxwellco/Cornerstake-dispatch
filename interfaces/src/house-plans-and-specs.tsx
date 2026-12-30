@@ -79,6 +79,8 @@ const F_PLAN_SET = 'fldghfRHUmMYebLX2';
 const F_TAKEOFF = 'fldzu1MIHEzIf4VRW';
 const F_TAKEOFF_STATUS = 'fldfH2dT1Yny3Bk7L';
 const F_TAKEOFF_PASS = 'fldjj4Az2VLOks1ys';
+// Finish Schedule Status (Job Name, added 12/29/26): field ID differs per base, found by name at load
+let F_JOB_FS_STATUS = '';
 const F_TAKEOFF_SUBS = 'fld8vbdT1wZ2cpWwE';
 const F_SCOPE_BOOK = 'fldIBxiSplNCjdXRL'; // Scope Book (all Exhibit A scopes + supplier quantity sheets)
 const F_SPEC_BOOK = 'fldxHNXriwplZ9Hyz'; // Spec Book
@@ -178,6 +180,7 @@ specBookFiles: Attachment[];
 planSet: string;
 takeoffStatus: string;
 takeoffPass: string;
+fsStatus: string;
 attention: string[];
 renderStatus: string;
 scopeBookStatus: string;
@@ -581,6 +584,7 @@ style={{ color: INK, fontSize: 14, textDecoration: 'underline', textDecorationCo
 <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(auto-fill, minmax(150px, 1fr))', gap: 10, margin: '10px 0', padding: 12, background: PANEL, alignItems: 'start' }}>
 <MiniSelect label="Takeoff status" fieldId={F_TAKEOFF_STATUS} value={row.takeoffStatus} choices={choicesOf(table, F_TAKEOFF_STATUS)} save={save} disabled={off(F_TAKEOFF_STATUS)} />
 <MiniSelect label="Takeoff pass" fieldId={F_TAKEOFF_PASS} value={row.takeoffPass} choices={choicesOf(table, F_TAKEOFF_PASS)} save={save} disabled={off(F_TAKEOFF_PASS)} />
+{F_JOB_FS_STATUS && <MiniSelect label="Finish schedule" fieldId={F_JOB_FS_STATUS} value={row.fsStatus} choices={choicesOf(table, F_JOB_FS_STATUS)} save={save} disabled={off(F_JOB_FS_STATUS)} />}
 <MiniSelect label="Plan set" fieldId={F_PLAN_SET} value={row.planSet} choices={choicesOf(table, F_PLAN_SET)} save={save} disabled={off(F_PLAN_SET)} />
 <MiniSelect label="Selections status" fieldId={F_RENDER_STATUS} value={row.renderStatus} choices={choicesOf(table, F_RENDER_STATUS)} save={save} disabled={off(F_RENDER_STATUS)} />
 <div style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0, gridColumn: isMobile ? '1 / -1' : 'auto' }}>
@@ -657,6 +661,7 @@ const isMobile = useIsMobile();
 useEffect(() => { injectFonts(); }, []);
 const base = useBase();
 const table = base.getTableByIdIfExists(TABLE_ID);
+F_JOB_FS_STATUS = table?.getFieldByNameIfExists('Finish Schedule Status')?.id ?? '';
 // Builder name, logo, accent and page links from Settings > Live. Empty settings keep the Cornerstake look.
 const settingsTable = base.getTableByIdIfExists(SETTINGS_TABLE_ID);
 const settingsFields = [S_SET, S_BUILDER, S_LOGO, S_ACCENT, S_PAGES].filter(id => !!settingsTable?.getFieldIfExists(id));
@@ -676,7 +681,7 @@ ACCENT = brand.accent || DEFAULT_ACCENT;
 NAV_LINKS = NAV_DEFS.filter(d => /^pag[A-Za-z0-9]{14}$/.test(String(brand.pages[d.title] ?? ''))).map(d => ({ ...d, url: `https://airtable.com/${base.id}/${brand.pages[d.title]}` }));
 const wantedFields = [F_NAME, F_STATUS, F_TYPE, F_BEDS, F_BATHS, F_ABOVE_SF, F_GROSS_SF, F_GARAGE_SF, F_GARAGE, F_LOT_SF,
 F_BASEMENT, F_FIN_BSMT, F_ARCH_URL, F_DOCS_URL, F_ARCH_FILES, F_RENDERINGS,
-F_PLAN_SET, F_TAKEOFF, F_TAKEOFF_SUBS, F_TAKEOFF_STATUS, F_TAKEOFF_PASS, F_SCOPE_BOOK, F_SPEC_BOOK, F_RENDER_STATUS, F_SCOPE_BOOK_STATUS,
+F_PLAN_SET, F_TAKEOFF, F_TAKEOFF_SUBS, F_TAKEOFF_STATUS, F_TAKEOFF_PASS, ...(F_JOB_FS_STATUS ? [F_JOB_FS_STATUS] : []), F_SCOPE_BOOK, F_SPEC_BOOK, F_RENDER_STATUS, F_SCOPE_BOOK_STATUS,
 F_J_START, F_J_PROJ_CO, F_J_ACTUAL_CO, F_MARKET];
 const availableFields = useMemo(() => wantedFields.filter(id => table?.getFieldIfExists(id)), [table]); // eslint-disable-line react-hooks/exhaustive-deps
 const missingFields = wantedFields.length - availableFields.length;
@@ -806,6 +811,7 @@ specBookFiles: ((getCell(r, F_SPEC_BOOK) as Attachment[] | null) ?? []).filter(a
 planSet: selName(getCell(r, F_PLAN_SET)),
 takeoffStatus: selName(getCell(r, F_TAKEOFF_STATUS)),
 takeoffPass: selName(getCell(r, F_TAKEOFF_PASS)),
+fsStatus: F_JOB_FS_STATUS ? selName(getCell(r, F_JOB_FS_STATUS)) : '',
 attention: [],
 renderStatus: selName(getCell(r, F_RENDER_STATUS)),
 scopeBookStatus: getStr(r, F_SCOPE_BOOK_STATUS),
